@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WasteWise – AI-Powered Waste Identification and Disposal Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header & Navigation -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <button type="button" class="brand" data-view="home">
+        <span aria-hidden="true">♻️</span>
+        <span>WasteWise</span>
+      </button>
+
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+
+      <nav class="nav-links" id="navLinks">
+        <button type="button" class="nav-link active" data-view="home">Home</button>
+        <button type="button" class="nav-link" data-view="scanner">Scanner</button>
+        <button type="button" class="nav-link" data-view="library">Library</button>
+        <button type="button" class="nav-link" data-view="dashboard">Dashboard</button>
+        <button type="button" class="nav-link" data-view="quiz">Quiz</button>
+        <button type="button" class="nav-link" data-view="history">History</button>
+        <button type="button" class="nav-link" data-view="tips">Eco Tips</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Global Status / Error Banner (e.g. storage full, confirmations) -->
+  <div class="container">
+    <div id="globalNotice" class="notice hidden" role="alert"></div>
+  </div>
+
+  <main class="container main-area">
+    <!-- ==================== 1. HOME ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero card">
+        <div class="hero-content">
+          <span class="pill">🌿 Browser-Based AI • No API Key Needed</span>
+          <h1>Sort Waste Smarter with <span class="green-text">WasteWise</span></h1>
+          <p class="hero-text">
+            Scan a waste item using your camera or upload a photo. Our on-device
+            TensorFlow.js MobileNet AI suggests the top 3 matches — you confirm the
+            item and get clear, safe disposal instructions.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg" data-view="scanner">📷 Open Smart Scanner</button>
+            <button type="button" class="btn btn-outline btn-lg" data-view="library">📚 Waste Library</button>
+            <button type="button" class="btn btn-outline btn-lg" data-view="quiz">🎯 Sorting Quiz</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="mini-stat">
+            <strong id="homeTotalScans">0</strong>
+            <span>Scans</span>
+          </div>
+          <div class="mini-stat">
+            <strong id="homeEcoPoints">0</strong>
+            <span>Eco Points</span>
+          </div>
+          <div class="mini-stat">
+            <strong id="homeBadgesCount">0/4</strong>
+            <span>Badges</span>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-heading">5 Waste Categories</h2>
+      <div class="cat-grid">
+        <div class="card cat-card cat-border-biodegradable" data-jump-category="Biodegradable">
+          <span class="big-emoji">🌿</span>
+          <h3>Biodegradable</h3>
+          <p class="muted">Fruit peels, vegetables, food scraps &amp; organic waste.</p>
+        </div>
+        <div class="card cat-card cat-border-recyclable" data-jump-category="Recyclable">
+          <span class="big-emoji">♻️</span>
+          <h3>Recyclable</h3>
+          <p class="muted">Plastic bottles, cans, glass jars, paper &amp; cardboard.</p>
+        </div>
+        <div class="card cat-card cat-border-non-recyclable" data-jump-category="Non-recyclable">
+          <span class="big-emoji">🗑️</span>
+          <h3>Non-recyclable</h3>
+          <p class="muted">Snack wrappers, tissues, ceramics &amp; mixed waste.</p>
+        </div>
+        <div class="card cat-card cat-border-hazardous" data-jump-category="Hazardous">
+          <span class="big-emoji">⚠️</span>
+          <h3>Hazardous</h3>
+          <p class="muted">Batteries, medicines, chemicals, paint &amp; sharp items.</p>
+        </div>
+        <div class="card cat-card cat-border-e-waste" data-jump-category="E-waste">
+          <span class="big-emoji">💻</span>
+          <h3>E-waste</h3>
+          <p class="muted">Phones, laptops, keyboards, chargers &amp; electronics.</p>
+        </div>
+      </div>
+
+      <h2 class="section-heading">Quick Actions</h2>
+      <div class="grid grid-3">
+        <div class="card feature-card">
+          <h3>📊 Track Your Impact</h3>
+          <p class="muted">View your total scans, category bar chart, and recent sorting activity.</p>
+          <button type="button" class="btn btn-outline btn-small" data-view="dashboard">Open Dashboard</button>
+        </div>
+        <div class="card feature-card">
+          <h3>🏅 Earn Eco Badges</h3>
+          <p class="muted">Collect points for confirmed scans and correct quiz answers.</p>
+          <button type="button" class="btn btn-outline btn-small" data-view="quiz">Take the Quiz</button>
+        </div>
+        <div class="card feature-card">
+          <h3>💡 Daily Eco Tips</h3>
+          <p class="muted">Simple habits for reducing plastic, composting, recycling, and reusing.</p>
+          <button type="button" class="btn btn-outline btn-small" data-view="tips">Read Eco Tips</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SMART SCANNER ==================== -->
+    <section id="view-scanner" class="view">
+      <div class="page-head">
+        <h1>Smart Scanner</h1>
+        <p class="muted">Upload a photo, drag &amp; drop, or use your camera. MobileNet runs locally in your browser — no images leave your device.</p>
+      </div>
+
+      <!-- Model Status Bar -->
+      <div id="modelStatus" class="model-bar">
+        <span id="modelStatusText">⏳ AI model (MobileNet) loads automatically when you analyse an image.</span>
+        <button type="button" class="btn btn-outline btn-small hidden" id="retryModelBtn">Retry Loading AI</button>
+      </div>
+
+      <div class="grid grid-2 scanner-layout">
+        <!-- Left: Upload / Camera Card -->
+        <div class="card">
+          <input type="file" id="fileInput" accept="image/*" class="hidden">
+
+          <div class="scanner-tabs">
+            <button type="button" class="btn btn-outline btn-small" id="uploadTriggerBtn">📁 Upload Image</button>
+            <button type="button" class="btn btn-outline btn-small" id="cameraToggleBtn">📷 Use Camera</button>
+          </div>
+
+          <!-- Dropzone & Preview -->
+          <div id="dropZone" class="drop-zone">
+            <div id="dropPlaceholder">
+              <div class="upload-emoji" aria-hidden="true">🖼️</div>
+              <h3>Drop a waste image here</h3>
+              <p class="muted">or click Upload Image (JPG, PNG, WEBP, GIF)</p>
+            </div>
+
+            <img id="previewImage" class="preview-img hidden" alt="Waste item preview">
+            <p id="selectedFileName" class="small-label hidden"></p>
+          </div>
+
+          <!-- Live Camera Container -->
+          <div id="cameraBox" class="camera-box hidden">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div class="camera-controls">
+              <button type="button" class="btn btn-primary" id="capturePhotoBtn">📸 Capture Photo</button>
+              <button type="button" class="btn btn-outline" id="stopCameraBtn">Close Camera</button>
+            </div>
+          </div>
+
+          <div id="scannerMsg" class="alert hidden" role="alert"></div>
+
+          <div class="scanner-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="analyseBtn" disabled>🤖 Identify Waste</button>
+            <button type="button" class="btn btn-outline" id="clearScanBtn">Reset</button>
+          </div>
+
+          <div id="scanLoading" class="loading-box hidden" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="scanLoadingText">Analysing image...</span>
+          </div>
+        </div>
+
+        <!-- Right: Top 3 AI Guesses + Manual Confirm/Picker -->
+        <div class="card">
+          <h2>AI Guesses</h2>
+          <p id="aiEmptyText" class="muted">Upload or capture a photo and click <strong>Identify Waste</strong> to see the top 3 MobileNet predictions with confidence bars.</p>
+
+          <div id="predictionsList" class="predictions-list hidden"></div>
+
+          <div id="manualPickerBox" class="manual-picker">
+            <h3>Or pick the item manually</h3>
+            <p class="small-label">Not listed above? Choose the closest match from our waste library.</p>
+            <div class="picker-row">
+              <select id="manualItemSelect" aria-label="Select waste item"></select>
+              <button type="button" class="btn btn-primary btn-small" id="confirmManualBtn">Confirm Item</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Disposal Card (shown after user confirms an item) -->
+      <div id="disposalCardWrap" class="hidden disposal-wrap"></div>
+    </section>
+
+    <!-- ==================== 3. WASTE LIBRARY ==================== -->
+    <section id="view-library" class="view">
+      <div class="page-head">
+        <h1>Waste Library</h1>
+        <p class="muted">Browse <span id="libraryCount">0</span> everyday waste items with disposal instructions, bin colours, and reuse ideas.</p>
+      </div>
+
+      <div class="card filter-card">
+        <div class="search-row">
+          <input type="search" id="librarySearch" placeholder="Search items (e.g. bottle, battery, peel, phone)...">
+        </div>
+        <div class="filter-pills" id="libraryFilters">
+          <button type="button" class="filter-pill active" data-cat="All">All</button>
+          <button type="button" class="filter-pill" data-cat="Biodegradable">🌿 Biodegradable</button>
+          <button type="button" class="filter-pill" data-cat="Recyclable">♻️ Recyclable</button>
+          <button type="button" class="filter-pill" data-cat="Non-recyclable">🗑️ Non-recyclable</button>
+          <button type="button" class="filter-pill" data-cat="Hazardous">⚠️ Hazardous</button>
+          <button type="button" class="filter-pill" data-cat="E-waste">💻 E-waste</button>
+        </div>
+      </div>
+
+      <div id="libraryGrid" class="grid grid-3 library-grid"></div>
+      <div id="libraryDisposalPreview" class="hidden disposal-wrap"></div>
+    </section>
+
+    <!-- ==================== 4. DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view">
+      <div class="page-head">
+        <h1>Dashboard</h1>
+        <p class="muted">Your sorting statistics, category breakdown, eco points, and earned badges.</p>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="card stat-card">
+          <span class="stat-label">Total Confirmed Scans</span>
+          <strong class="stat-value" id="dashTotalScans">0</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Eco Points</span>
+          <strong class="stat-value" id="dashPoints">0</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Quiz Best Score</span>
+          <strong class="stat-value" id="dashQuizBest">0 / 10</strong>
+        </div>
+      </div>
+
+      <div class="grid grid-2 dash-grid">
+        <!-- CSS Bar Chart -->
+        <div class="card">
+          <h2>Items by Category</h2>
+          <p class="small-label">Counts from your confirmed scan history.</p>
+          <div id="categoryChart" class="bar-chart"></div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <h2>Recent Activity</h2>
+          <p class="small-label">Your latest confirmed waste items.</p>
+          <div id="recentActivity" class="activity-list"></div>
+        </div>
+      </div>
+
+      <!-- Eco Points & 4 Badges -->
+      <div class="card badges-section">
+        <div class="badges-head">
+          <h2>Eco Badges</h2>
+          <span class="small-label">Earn +10 pts per confirmed scan &amp; +5 pts per correct quiz answer</span>
+        </div>
+        <div id="badgesGrid" class="grid grid-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SORTING QUIZ ==================== -->
+    <section id="view-quiz" class="view">
+      <div class="page-head page-head-row">
+        <div>
+          <h1>Sorting Quiz</h1>
+          <p class="muted">10 random questions. Earn <strong>+5 Eco Points</strong> for each correct answer!</p>
+        </div>
+        <button type="button" class="btn btn-outline" id="restartQuizBtn">🔄 New Quiz</button>
+      </div>
+
+      <div class="card quiz-card">
+        <div id="quizBody">
+          <div class="quiz-progress-row">
+            <span id="quizCounter" class="pill">Question 1 of 10</span>
+            <span id="quizScoreLive" class="small-label">Score: 0</span>
+          </div>
+          <div class="quiz-progress-bar">
+            <div id="quizProgressFill" class="quiz-progress-fill"></div>
+          </div>
+
+          <h2 id="quizQuestionTitle" class="quiz-question"></h2>
+          <p class="muted">Which category best fits this waste item?</p>
+
+          <div id="quizOptions" class="quiz-options"></div>
+
+          <div id="quizFeedback" class="alert hidden"></div>
+
+          <div class="quiz-actions">
+            <button type="button" class="btn btn-primary hidden" id="nextQuestionBtn">Next Question →</button>
+          </div>
+        </div>
+
+        <div id="quizSummary" class="empty-box hidden">
+          <div class="upload-emoji" aria-hidden="true">🎉</div>
+          <h2 id="quizFinalTitle">Quiz Complete!</h2>
+          <p id="quizFinalText" class="muted"></p>
+          <button type="button" class="btn btn-primary btn-lg" id="playAgainBtn">Play Again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. HISTORY ==================== -->
+    <section id="view-history" class="view">
+      <div class="page-head page-head-row">
+        <div>
+          <h1>History</h1>
+          <p class="muted">Saved confirmed scans stored locally in your browser.</p>
+        </div>
+        <button type="button" class="btn btn-danger" id="clearHistoryBtn">Clear All</button>
+      </div>
+
+      <div class="card filter-card">
+        <div class="filter-pills" id="historyFilters">
+          <button type="button" class="filter-pill active" data-hcat="All">All</button>
+          <button type="button" class="filter-pill" data-hcat="Biodegradable">🌿 Biodegradable</button>
+          <button type="button" class="filter-pill" data-hcat="Recyclable">♻️ Recyclable</button>
+          <button type="button" class="filter-pill" data-hcat="Non-recyclable">🗑️ Non-recyclable</button>
+          <button type="button" class="filter-pill" data-hcat="Hazardous">⚠️ Hazardous</button>
+          <button type="button" class="filter-pill" data-hcat="E-waste">💻 E-waste</button>
+        </div>
+      </div>
+
+      <div id="historyList" class="history-list"></div>
+      <div id="historyEmpty" class="card empty-box hidden">
+        <div class="upload-emoji" aria-hidden="true">📂</div>
+        <h2>No matching history</h2>
+        <p class="muted">Confirm an item in the Smart Scanner to save it here.</p>
+        <button type="button" class="btn btn-primary" data-view="scanner">Go to Scanner</button>
+      </div>
+
+      <div id="historyDisposalPreview" class="hidden disposal-wrap"></div>
+    </section>
+
+    <!-- ==================== 7. ECO TIPS ==================== -->
+    <section id="view-tips" class="view">
+      <div class="page-head">
+        <h1>Eco Tips</h1>
+        <p class="muted">Daily advice and simple habits for plastic reduction, recycling, composting, and reuse.</p>
+      </div>
+
+      <div class="card daily-tip-card">
+        <span class="pill" id="dailyTipBadge">🌟 Tip of the Day</span>
+        <h2 id="dailyTipTitle"></h2>
+        <p id="dailyTipText"></p>
+      </div>
+
+      <h2 class="section-heading">Practical Green Habits</h2>
+      <div id="tipsGrid" class="grid grid-2"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>WasteWise</strong> – AI-Powered Waste Identification and Disposal Assistant</p>
+      <p class="small-label">HTML, CSS, Vanilla JS • TensorFlow.js + MobileNet v2 • Runs 100% locally in your browser</p>
+    </div>
+  </footer>
+
+  <!-- Official TensorFlow.js and MobileNet (normal script tags, no ES modules) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1"></script>
+
+  <!-- App scripts (order matters: data -> AI -> app controller) -->
+  <script src="wasteData.js"></script>
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
